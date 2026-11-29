@@ -256,6 +256,13 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
         id: event.pointerId,
       };
 
+      // Priorytet umieszczania nowego tatuażu
+      const selected = project.tattoos.find((t) => t.id === project.selectedId);
+
+      if (selected && !selected.placed && !selected.locked) {
+        return;
+      }
+
       const tattooId = findTattoo(event);
 
       if (!tattooId) return;
@@ -307,21 +314,24 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     if (wasDragging) return;
     if (moved > 5) return;
 
+    const tattoo = project.tattoos.find((t) => t.id === project.selectedId);
+
+    // Umieszczanie nowego tatuażu ma pierwszeństwo
+    if (tattoo && !tattoo.placed && !tattoo.locked) {
+      const hit = findBody(event);
+
+      if (hit) {
+        placeTattoo(tattoo.id, hit);
+      }
+
+      return;
+    }
+
+    // Zaznaczanie istniejącego tatuażu
     const clickedTattoo = findTattoo(event);
 
     if (clickedTattoo) {
       selectTattoo(clickedTattoo);
-      return;
-    }
-
-    const tattoo = project.tattoos.find((t) => t.id === project.selectedId);
-
-    if (!tattoo || tattoo.placed || tattoo.locked) return;
-
-    const hit = findBody(event);
-
-    if (hit) {
-      placeTattoo(tattoo.id, hit);
     }
   }
 
