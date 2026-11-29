@@ -18,14 +18,36 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
   let draggingId = null;
   let renderVersion = 0;
 
-  bodyModel.updateMatrixWorld(true);
+  // Pobranie siatek aktualnego modelu
+  function collectBodyMeshes(model) {
+    bodyMeshes.length = 0;
 
-  bodyModel.traverse((object) => {
-    if (object.isMesh && !object.isSkinnedMesh) {
-      bodyMeshes.push(object);
-    }
-  });
+    if (!model) return;
 
+    model.updateMatrixWorld(true);
+
+    model.traverse((object) => {
+      if (object.isMesh && !object.isSkinnedMesh) {
+        bodyMeshes.push(object);
+      }
+    });
+  }
+
+  // Podmiana sylwetki bez ponownej inicjalizacji zdarzeń
+  function setBodyModel(model) {
+    renderVersion++;
+
+    draggingId = null;
+    pointerStart = null;
+    controls.enabled = true;
+    canvas.style.cursor = "";
+
+    clearDecals();
+    collectBodyMeshes(model);
+    renderTattoos();
+  }
+
+  // Tekstury są przechowywane w pamięci, aby nie wczytywać ich ponownie
   function getTexture(src) {
     if (!textures.has(src)) {
       const promise = new Promise((resolve, reject) => {
@@ -46,6 +68,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     return textures.get(src);
   }
 
+  // Usuwanie poprzednich tatuaży i zwalnianie zasobów
   function clearDecals() {
     if (selectionBox) {
       scene.remove(selectionBox);
@@ -62,6 +85,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     decals.clear();
   }
 
+  // Generowanie tatuaży na powierzchni modelu
   async function renderTattoos() {
     const version = ++renderVersion;
 
@@ -84,11 +108,13 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
         continue;
       }
 
+      // Przerwanie renderowania, jeśli w trakcie zmienił się stan projektu
       if (version !== renderVersion) return;
 
       const position = new THREE.Vector3(...tattoo.position);
       const normal = new THREE.Vector3(...tattoo.normal).normalize();
 
+      // Dopasowanie orientacji tatuażu do powierzchni ciała
       const quaternion = new THREE.Quaternion().setFromUnitVectors(
         new THREE.Vector3(0, 0, 1),
         normal,
@@ -104,7 +130,6 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
       const orientation = new THREE.Euler().setFromQuaternion(quaternion);
 
       const width = tattoo.sizeCm / 100;
-
       const aspect = texture.image.width / texture.image.height || 1;
 
       const geometry = new DecalGeometry(
@@ -114,6 +139,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
         new THREE.Vector3(width, width / aspect, Math.max(0.05, width * 0.5)),
       );
 
+      // Odbicie poziome przez zmianę współrzędnych UV
       if (tattoo.mirrored) {
         const uv = geometry.getAttribute("uv");
 
@@ -142,9 +168,9 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
       scene.add(decal);
       decals.set(tattoo.id, decal);
 
+      // Oznaczenie zaznaczonego tatuażu
       if (tattoo.id === project.selectedId) {
         selectionBox = new THREE.BoxHelper(decal, 0xc9a96e);
-
         selectionBox.renderOrder = 10;
 
         scene.add(selectionBox);
@@ -152,6 +178,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     }
   }
 
+  // Przeliczenie pozycji kursora na współrzędne sceny
   function setPointer(event) {
     const rect = canvas.getBoundingClientRect();
 
@@ -180,6 +207,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     return hits[0] || null;
   }
 
+  // Zapis pozycji i kierunku normalnej powierzchni
   function placeTattoo(tattooId, hit) {
     if (!hit || !hit.face) return;
 
@@ -203,6 +231,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     });
   }
 
+  // Zaznaczanie i przeciąganie tatuaży
   canvas.addEventListener(
     "pointerdown",
     (event) => {
@@ -261,8 +290,8 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     controls.enabled = true;
     canvas.style.cursor = "";
 
+    // Rozróżnienie kliknięcia od przeciągania i obrotu kamery
     if (wasDragging) return;
-
     if (moved > 5) return;
 
     const clickedTattoo = findTattoo(event);
@@ -294,6 +323,12 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     canvas.style.cursor = "";
   });
 
+  collectBodyMeshes(bodyModel);
+
   subscribe(renderTattoos);
   renderTattoos();
+
+  return {
+    setBodyModel,
+  };
 }

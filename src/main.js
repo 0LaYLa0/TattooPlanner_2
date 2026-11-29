@@ -8,6 +8,7 @@ import { initText } from "./ui/text.js";
 import { initTopbar } from "./ui/topbar.js";
 import { subscribe } from "./state.js";
 import { initViewer } from "./viewer/viewer.js";
+import { initModel } from "./ui/model.js";
 
 initTabs();
 initLibrary();
@@ -17,3 +18,4 @@ initUpload();
 initText();
 initTopbar();
 initViewer();
+initModel();

@@ -28,6 +28,7 @@
       <div class="top-actions">
         <button class="ghost" id="btn-undo" title="Cofnij (Ctrl+Z)">↶</button>
         <button class="ghost" id="btn-redo" title="Ponów (Ctrl+Y)">↷</button>
+        <button class="ghost" id="btn-change-model">Zmień model</button>
         <button class="ghost" id="btn-save">Zapisz</button>
 
         <button class="ghost" id="btn-load">Wczytaj</button>
@@ -235,6 +236,56 @@
         </div>
       </div>
     </aside>
+
+    <dialog id="model-dialog">
+      <div class="model-dialog-content">
+        <div class="brand">Tattoo <span>Planner</span></div>
+
+        <h2>Wybierz sylwetkę</h2>
+
+        <p class="muted">
+          Wybierz model, na którym chcesz zaplanować swoje tatuaże.
+        </p>
+
+        <div class="model-options">
+          <button class="model-option" data-model="man">
+            <span class="model-symbol">♂</span>
+            <span class="model-name">Model męski</span>
+            <span class="model-select">Wybierz</span>
+          </button>
+
+          <button class="model-option" data-model="woman">
+            <span class="model-symbol">♀</span>
+            <span class="model-name">Model kobiecy</span>
+            <span class="model-select">Wybierz</span>
+          </button>
+        </div>
+
+        <p class="muted model-hint">
+          Sylwetkę możesz zmienić w trakcie projektowania.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="model-confirm-dialog">
+      <div class="model-dialog-content">
+        <div class="warning-symbol">⚠</div>
+
+        <h2>Zmiana sylwetki</h2>
+
+        <p>Czy na pewno chcesz zmienić model?</p>
+
+        <p class="muted">
+          Zmiana sylwetki spowoduje usunięcie wszystkich tatuaży z projektu. Tej
+          operacji nie można cofnąć.
+        </p>
+
+        <div class="model-confirm-actions">
+          <button class="ghost" id="btn-model-cancel">Anuluj</button>
+
+          <button class="primary" id="btn-model-confirm">Zmień model</button>
+        </div>
+      </div>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
   </body>
