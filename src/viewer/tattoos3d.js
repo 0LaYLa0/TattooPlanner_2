@@ -11,6 +11,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
   const decals = new Map();
   const textures = new Map();
   let selectionBox = null;
+  let selectionVisible = true;
 
   const canvas = renderer.domElement;
 
@@ -45,6 +46,15 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
     clearDecals();
     collectBodyMeshes(model);
     renderTattoos();
+  }
+
+  // Zmiana widoczności ramki na potrzeby eksportu
+  function setSelectionVisible(visible) {
+    selectionVisible = visible;
+
+    if (selectionBox) {
+      selectionBox.visible = visible;
+    }
   }
 
   // Tekstury są przechowywane w pamięci, aby nie wczytywać ich ponownie
@@ -172,6 +182,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
       if (tattoo.id === project.selectedId) {
         selectionBox = new THREE.BoxHelper(decal, 0xc9a96e);
         selectionBox.renderOrder = 10;
+        selectionBox.visible = selectionVisible;
 
         scene.add(selectionBox);
       }
@@ -330,5 +341,6 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
 
   return {
     setBodyModel,
+    setSelectionVisible,
   };
 }

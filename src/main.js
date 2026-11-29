@@ -6,7 +6,6 @@ import { initEditPanel } from "./ui/edit.js";
 import { initUpload } from "./ui/upload.js";
 import { initText } from "./ui/text.js";
 import { initTopbar } from "./ui/topbar.js";
-import { subscribe } from "./state.js";
 import { initViewer } from "./viewer/viewer.js";
 import { initModel } from "./ui/model.js";
 
@@ -16,6 +15,8 @@ initLayers();
 initEditPanel();
 initUpload();
 initText();
-initTopbar();
-initViewer();
+
+const viewer = initViewer();
+
+initTopbar(viewer.exportImage);
 initModel();

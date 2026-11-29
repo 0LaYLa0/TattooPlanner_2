@@ -253,6 +253,47 @@ export function initViewer() {
     });
   });
 
+  // Eksport aktualnego widoku do pliku PNG
+  function exportImage() {
+    if (!modelLoaded) {
+      alert("Poczekaj na załadowanie modelu.");
+      return;
+    }
+
+    const previousBackground = scene.background;
+
+    try {
+      // Przygotowanie sceny do eksportu
+      scene.background = new THREE.Color("#16161c");
+      tattoos3D.setSelectionVisible(false);
+
+      renderer.render(scene, camera);
+
+      const image = renderer.domElement.toDataURL("image/png");
+
+      // Przygotowanie nazwy pliku
+      const safeName = (project.name.trim() || "projekt").replace(
+        /[\\/:*?"<>|]+/g,
+        "-",
+      );
+
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = safeName + ".png";
+
+      link.click();
+    } catch (error) {
+      console.error("Błąd eksportu obrazu:", error);
+      alert("Nie udało się wyeksportować obrazu.");
+    } finally {
+      // Przywrócenie poprzedniego wyglądu sceny
+      scene.background = previousBackground;
+      tattoos3D.setSelectionVisible(true);
+
+      renderer.render(scene, camera);
+    }
+  }
+
   // Dopasowanie renderera do rozmiaru kontenera
   function resize() {
     const width = container.clientWidth;
@@ -289,4 +330,8 @@ export function initViewer() {
   }
 
   animate();
+
+  return {
+    exportImage,
+  };
 }

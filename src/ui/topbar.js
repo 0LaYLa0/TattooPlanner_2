@@ -11,12 +11,13 @@ import {
   removeTattoo,
 } from "../state.js";
 
-export function initTopbar() {
+export function initTopbar(exportImage) {
   const $ = (id) => document.getElementById(id);
   const undoBtn = $("btn-undo");
   const redoBtn = $("btn-redo");
   const saveBtn = $("btn-save");
   const loadBtn = $("btn-load");
+  const exportBtn = $("btn-export");
   const loadInput = $("load-input");
   const nameInput = $("project-name");
 
@@ -27,6 +28,7 @@ export function initTopbar() {
   }
 
   nameInput.addEventListener("input", () => setProjectName(nameInput.value));
+
   nameInput.addEventListener("blur", () => {
     if (!nameInput.value.trim()) setProjectName("Bez tytułu");
     render();
@@ -41,13 +43,14 @@ export function initTopbar() {
 
   saveBtn.addEventListener("click", () => {
     const safeName = (project.name.trim() || "projekt").replace(
-      /[\\/:\*?"<>|]+/g,
+      /[\\/:*?"<>|]+/g,
       "-",
     );
 
     const blob = new Blob([JSON.stringify(getProjectData())], {
       type: "application/json",
     });
+
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
@@ -74,6 +77,9 @@ export function initTopbar() {
       );
     }
   });
+
+  // Eksport aktualnego widoku modelu
+  exportBtn.addEventListener("click", exportImage);
 
   document.addEventListener("keydown", (e) => {
     if (e.target.matches("textarea, input:not([type=range])")) return;
