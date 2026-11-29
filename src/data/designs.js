@@ -1,7 +1,8 @@
+// Generowanie wzorów SVG o stałych wymiarach tekstury
 const svg = (inner) =>
-  "data:image/svg+xml;utf8," +
+  "data:image/svg+xml;charset=utf-8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="black" stroke-width="3" stroke-linecap="round">${inner}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" fill="none" stroke="black" stroke-width="3" stroke-linecap="round">${inner}</svg>`,
   );
 
 const petal = (angle) =>
