@@ -173,7 +173,9 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
       const decal = new THREE.Mesh(geometry, material);
 
       decal.userData.tattooId = tattoo.id;
-      decal.renderOrder = 1;
+
+      // Kolejność renderowania zgodna z kolejnością warstw
+      decal.renderOrder = project.tattoos.indexOf(tattoo) + 1;
 
       scene.add(decal);
       decals.set(tattoo.id, decal);
@@ -181,7 +183,7 @@ export function initTattoos3D(scene, camera, renderer, bodyModel, controls) {
       // Oznaczenie zaznaczonego tatuażu
       if (tattoo.id === project.selectedId) {
         selectionBox = new THREE.BoxHelper(decal, 0xc9a96e);
-        selectionBox.renderOrder = 10;
+        selectionBox.renderOrder = project.tattoos.length + 1;
         selectionBox.visible = selectionVisible;
 
         scene.add(selectionBox);
