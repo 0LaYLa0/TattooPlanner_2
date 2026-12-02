@@ -1,5 +1,11 @@
 import { addTattoo } from "../state.js";
 
+import {
+  isFavoriteImage,
+  toggleFavoriteImage,
+  subscribeFavorites,
+} from "../data/favorites.js";
+
 const MAX_SIZE = 800;
 const SOFT_EDGE = 40;
 const MAX_UNDO = 30;
@@ -29,6 +35,7 @@ export function initUpload() {
   const clearBtn = $("upload-clear-edits");
   const addBtn = $("upload-add");
   const resetBtn = $("upload-reset");
+  const favoriteBtn = $("upload-favorite");
 
   let original = null;
   let edits = null;
@@ -38,6 +45,16 @@ export function initUpload() {
   let drawing = false;
   let lastPoint = null;
   let renderQueued = false;
+
+  function updateFavoriteButton() {
+    const saved = original && isFavoriteImage(canvas.toDataURL("image/png"));
+
+    favoriteBtn.classList.toggle("active", Boolean(saved));
+
+    favoriteBtn.textContent = saved
+      ? "♥ Usuń z ulubionych"
+      : "♡ Dodaj do ulubionych";
+  }
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
@@ -99,6 +116,7 @@ export function initUpload() {
     }
 
     ctx.putImageData(out, 0, 0);
+    updateFavoriteButton();
   }
 
   function scheduleRender() {
@@ -329,10 +347,40 @@ export function initUpload() {
 
   addBtn.addEventListener("click", () => {
     if (!original) return;
+    addBtn.addEventListener("click", () => {
+      if (!original) return;
+
+      render();
+
+      addTattoo({
+        name: fileName,
+        src: canvas.toDataURL("image/png"),
+      });
+
+      addBtn.textContent = "Dodano ✓";
+
+      setTimeout(() => {
+        addBtn.textContent = "Dodaj do planera";
+      }, 1500);
+    });
 
     addTattoo({ name: fileName, src: canvas.toDataURL("image/png") });
 
     addBtn.textContent = "Dodano ✓";
     setTimeout(() => (addBtn.textContent = "Dodaj do planera"), 1500);
   });
+
+  // Zapisywanie obrazu po obróbce
+  favoriteBtn.addEventListener("click", () => {
+    if (!original) return;
+
+    render();
+
+    toggleFavoriteImage({
+      name: fileName,
+      src: canvas.toDataURL("image/png"),
+    });
+  });
+
+  subscribeFavorites(updateFavoriteButton);
 }

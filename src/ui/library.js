@@ -1,5 +1,10 @@
 import { designs } from "../data/designs.js";
 import { addTattoo } from "../state.js";
+import {
+  isFavoriteDesign,
+  toggleFavoriteDesign,
+  subscribeFavorites,
+} from "../data/favorites.js";
 
 export function initLibrary() {
   const grid = document.getElementById("library-grid");
@@ -11,6 +16,7 @@ export function initLibrary() {
 
   function render() {
     grid.innerHTML = "";
+
     const visible = designs.filter(
       (d) =>
         (category === "all" || d.category === category) &&
@@ -26,8 +32,22 @@ export function initLibrary() {
       img.src = design.src;
       img.alt = design.name;
 
-      tile.appendChild(img);
+      const saved = isFavoriteDesign(design.name);
+
+      const heart = document.createElement("button");
+      heart.className = "tile-heart" + (saved ? " on" : "");
+      heart.textContent = saved ? "♥" : "♡";
+      heart.title = saved ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+
+      heart.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFavoriteDesign(design.name);
+      });
+
+      tile.append(img, heart);
+
       tile.addEventListener("click", () => addTattoo(design));
+
       grid.appendChild(tile);
     });
   }
@@ -45,5 +65,6 @@ export function initLibrary() {
     render();
   });
 
+  subscribeFavorites(render);
   render();
 }

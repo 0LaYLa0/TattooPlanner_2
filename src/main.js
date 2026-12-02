@@ -8,13 +8,17 @@ import { initText } from "./ui/text.js";
 import { initTopbar } from "./ui/topbar.js";
 import { initViewer } from "./viewer/viewer.js";
 import { initModel } from "./ui/model.js";
+import { initFavorites } from "./ui/favorites.js";
 
 initTabs();
 initLibrary();
 initLayers();
 initEditPanel();
 initUpload();
-initText();
+
+const textEditor = initText();
+
+initFavorites(textEditor);
 
 const viewer = initViewer();
 

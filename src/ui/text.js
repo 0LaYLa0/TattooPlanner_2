@@ -1,7 +1,11 @@
 import { fonts } from "../data/fonts.js";
 import { addTattoo } from "../state.js";
+import {
+  isFavoriteFont,
+  toggleFavoriteFont,
+  subscribeFavorites,
+} from "../data/favorites.js";
 
-const STORAGE_KEY = "tattooplanner-fav-fonts";
 const SAMPLE = "Twój napis";
 const RENDER_SIZE = 120;
 
@@ -16,21 +20,6 @@ export function initText() {
   let selected = fonts[0].name;
   let query = "";
   let onlySaved = false;
-  const favorites = loadFavorites();
-
-  function loadFavorites() {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []);
-    } catch {
-      return new Set();
-    }
-  }
-
-  function saveFavorites() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...favorites]));
-    } catch {}
-  }
 
   function sampleText() {
     const line = textInput.value.split("\n").find((l) => l.trim());
@@ -44,7 +33,7 @@ export function initText() {
     const visible = fonts.filter(
       (f) =>
         f.name.toLowerCase().includes(query) &&
-        (!onlySaved || favorites.has(f.name)),
+        (!onlySaved || isFavoriteFont(f.name)),
     );
 
     if (visible.length === 0) {
@@ -53,6 +42,7 @@ export function initText() {
       empty.textContent = onlySaved
         ? "Nie masz jeszcze zapisanych czcionek. Kliknij ♡ przy czcionce."
         : "Nie ma takiej czcionki.";
+
       list.appendChild(empty);
       return;
     }
@@ -60,6 +50,7 @@ export function initText() {
     visible.forEach((font) => {
       const row = document.createElement("div");
       row.className = "font-row" + (font.name === selected ? " selected" : "");
+
       row.addEventListener("click", () => {
         selected = font.name;
         render();
@@ -80,16 +71,16 @@ export function initText() {
 
       main.append(sampleEl, nameEl);
 
+      const saved = isFavoriteFont(font.name);
+
       const heart = document.createElement("button");
-      heart.className = "icon-btn" + (favorites.has(font.name) ? " on" : "");
-      heart.textContent = favorites.has(font.name) ? "♥" : "♡";
-      heart.title = "Zapisz czcionkę";
+      heart.className = "icon-btn" + (saved ? " on" : "");
+      heart.textContent = saved ? "♥" : "♡";
+      heart.title = saved ? "Usuń z ulubionych" : "Zapisz czcionkę";
+
       heart.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (favorites.has(font.name)) favorites.delete(font.name);
-        else favorites.add(font.name);
-        saveFavorites();
-        render();
+        toggleFavoriteFont(font.name);
       });
 
       row.append(main, heart);
@@ -97,18 +88,50 @@ export function initText() {
     });
   }
 
+  function updateSavedButton() {
+    savedBtn.classList.toggle("active", onlySaved);
+
+    savedBtn.textContent = onlySaved
+      ? "Pokaż wszystkie czcionki"
+      : "Pokaż zapisane czcionki ♡";
+  }
+
+  // Wybór czcionki z zakładki ulubionych
+  function selectFont(name) {
+    if (!fonts.some((font) => font.name === name)) return;
+
+    selected = name;
+    query = "";
+    search.value = "";
+    onlySaved = false;
+
+    updateSavedButton();
+    render();
+
+    list.querySelector(".selected")?.scrollIntoView({
+      block: "nearest",
+    });
+
+    textInput.focus();
+  }
+
   async function renderTextToImage(text, font) {
     const lines = text
       .split("\n")
       .map((l) => l.trimEnd())
       .filter((l) => l.trim());
+
     const fontStr = `${font.weight} ${RENDER_SIZE}px "${font.name}"`;
 
     const faces = await document.fonts.load(fontStr, text);
-    if (faces.length === 0) throw new Error("font not loaded");
+
+    if (faces.length === 0) {
+      throw new Error("font not loaded");
+    }
 
     const measure = document.createElement("canvas").getContext("2d");
     measure.font = fontStr;
+
     const widest = Math.max(...lines.map((l) => measure.measureText(l).width));
 
     const pad = Math.round(RENDER_SIZE * 0.3);
@@ -133,7 +156,10 @@ export function initText() {
 
   function flash(message) {
     addBtn.textContent = message;
-    setTimeout(() => (addBtn.textContent = "Dodaj do planera"), 1500);
+
+    setTimeout(() => {
+      addBtn.textContent = "Dodaj do planera";
+    }, 1500);
   }
 
   textInput.addEventListener("input", render);
@@ -145,15 +171,13 @@ export function initText() {
 
   savedBtn.addEventListener("click", () => {
     onlySaved = !onlySaved;
-    savedBtn.classList.toggle("active", onlySaved);
-    savedBtn.textContent = onlySaved
-      ? "Pokaż wszystkie czcionki"
-      : "Pokaż zapisane czcionki ♡";
+    updateSavedButton();
     render();
   });
 
   addBtn.addEventListener("click", async () => {
     const text = textInput.value;
+
     if (!text.trim()) {
       flash("Wpisz najpierw napis");
       textInput.focus();
@@ -165,12 +189,22 @@ export function initText() {
     try {
       const src = await renderTextToImage(text, font);
       const firstLine = text.trim().split("\n")[0].slice(0, 24);
-      addTattoo({ name: `Napis: ${firstLine}`, src });
+
+      addTattoo({
+        name: `Napis: ${firstLine}`,
+        src,
+      });
+
       flash("Dodano ✓");
     } catch {
       flash("Czcionka się nie wczytała");
     }
   });
 
+  subscribeFavorites(render);
   render();
+
+  return {
+    selectFont,
+  };
 }

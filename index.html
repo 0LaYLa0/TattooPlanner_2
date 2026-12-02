@@ -69,6 +69,7 @@
       <section id="side-panel">
         <div class="panel active" id="panel-library">
           <h2>Biblioteka wzorów</h2>
+
           <input
             class="search"
             id="library-search"
@@ -92,7 +93,9 @@
 
         <div class="panel" id="panel-text">
           <h2>Tekst</h2>
+
           <textarea id="text-input" placeholder="Wpisz swój napis…"></textarea>
+
           <input
             class="search"
             id="font-search"
@@ -177,6 +180,10 @@
               Dodaj do planera
             </button>
 
+            <button class="ghost wide" id="upload-favorite">
+              ♡ Dodaj do ulubionych
+            </button>
+
             <button class="ghost wide" id="upload-reset">
               Wybierz inny plik
             </button>
@@ -190,7 +197,21 @@
 
         <div class="panel" id="panel-favorites">
           <h2>Ulubione</h2>
-          <p class="muted">Tu pojawią się zapisane wzory i czcionki.</p>
+
+          <div class="favorites-section">
+            <h3>Wzory</h3>
+            <div class="grid" id="favorites-designs"></div>
+          </div>
+
+          <div class="favorites-section">
+            <h3>Czcionki</h3>
+            <div id="favorites-fonts"></div>
+          </div>
+
+          <div class="favorites-section">
+            <h3>Własne obrazy</h3>
+            <div class="grid" id="favorites-images"></div>
+          </div>
         </div>
       </section>
     </aside>
@@ -206,6 +227,7 @@
 
     <aside id="edit-panel">
       <h2>Edycja tatuażu</h2>
+
       <p class="muted" id="edit-empty">
         Zaznacz tatuaż w warstwach albo dodaj wzór z biblioteki.
       </p>
@@ -266,6 +288,7 @@
         </p>
       </div>
     </dialog>
+
     <dialog id="model-confirm-dialog">
       <div class="model-dialog-content">
         <div class="warning-symbol">⚠</div>
