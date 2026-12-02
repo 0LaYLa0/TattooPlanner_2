@@ -43,6 +43,14 @@ const redoStack = [];
 let lastEditKey = null;
 let lastEditTime = 0;
 
+// Czyszczenie historii operacji
+function clearHistory() {
+  undoStack.length = 0;
+  redoStack.length = 0;
+  lastEditKey = null;
+  lastEditTime = 0;
+}
+
 // Kopia stanu przed wykonaniem operacji
 function takeSnapshot() {
   return {
@@ -213,11 +221,7 @@ export function setModel(model) {
   project.tattoos = [];
   project.selectedId = null;
 
-  undoStack.length = 0;
-  redoStack.length = 0;
-  lastEditKey = null;
-  lastEditTime = 0;
-
+  clearHistory();
   notify();
 }
 
@@ -238,14 +242,20 @@ export function loadProject(data) {
     throw new Error("To nie jest plik projektu Tattoo Planner.");
   }
 
-  record();
+  // Starsze projekty bez informacji o sylwetce używają modelu męskiego
+  const model = data.model ?? "man";
 
-  project.name =
+  if (model !== "man" && model !== "woman") {
+    throw new Error("Plik zawiera nieprawidłowy typ sylwetki.");
+  }
+
+  const name =
     typeof data.name === "string" && data.name.trim()
       ? data.name
       : "Bez tytułu";
 
-  project.tattoos = data.tattoos
+  // Przygotowanie tatuaży przed zmianą aktualnego projektu
+  const tattoos = data.tattoos
     .filter((t) => t && typeof t.image === "string")
     .map((t) => ({
       ...DEFAULTS,
@@ -255,6 +265,12 @@ export function loadProject(data) {
       normal: [...(t.normal || DEFAULTS.normal)],
     }));
 
+  // Przywrócenie zapisanej sylwetki i tatuaży
+  project.name = name;
+  project.model = model;
+  project.tattoos = tattoos;
   project.selectedId = null;
+
+  clearHistory();
   notify();
 }
